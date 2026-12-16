@@ -1,0 +1,24 @@
+{
+  "name": "portfolio-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "shape": "node scripts/shape-words.mjs",
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/anek-latin": "^5.3.1",
+    "astro": "^7.5.2",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@fontsource/anek-devanagari": "^5.3.1",
+    "@fontsource/anek-odia": "^5.3.1",
+    "@types/three": "^0.187.0",
+    "harfbuzzjs": "^1.6.4",
+    "typescript": "^5.9.3"
+  }
+}

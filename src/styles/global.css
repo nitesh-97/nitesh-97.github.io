@@ -1,0 +1,49 @@
+@import '@fontsource-variable/anek-latin/standard.css';
+
+/* Graphite for the casing, orange for moving parts, bare steel for what carries load. */
+:root {
+  --field: #1c2026;
+  --paper: #f4f5f6;
+  --ink: #15181d;
+  --ink-soft: #4e565f;
+  --line: #15181d2e;
+  --hover: #3f4954;
+  --moving: #f04a0c;
+  --casing: #56616d; /* 3D machine paint */
+  --gear: #ff5312;
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+  font-family: 'Anek Latin Variable', system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--field);
+}
+/* Dark areas swap the same names, so components work on either background. */
+.dark {
+  --ink: #f2f4f6; --paper: #333a43; --ink-soft: #b3bbc4; --line: #f2f4f633; --hover: #ffffff; --moving: #ff6a30;
+  color: var(--ink); background: var(--field);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-size: 1.125rem; line-height: 1.5; }
+h1, h2, h3, p, dl, dd, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+h1, h2 { font-weight: 700; line-height: 0.98; letter-spacing: -0.02em; text-wrap: balance; }
+h3 { font-size: 1.5rem; font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
+p { text-wrap: pretty; }
+a { color: inherit; text-underline-offset: 0.2em; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.button {
+  display: inline-block; padding: 0.7em 1.2em 0.6em; border-radius: 4px;
+  background: var(--ink); color: var(--paper); font-weight: 600; text-decoration: none;
+}
+.button:hover { background: var(--hover); }
+.section { padding: clamp(4rem, 10vw, 8rem) var(--gutter); }
+.section:not(.dark) { background: var(--paper); }
+.section h2 { font-size: clamp(2.1rem, 4.6vw, 4rem); max-width: 19ch; font-stretch: 88%; }
+.small { font-size: 1rem; color: var(--ink-soft); }
+.skip { position: absolute; left: -999px; z-index: 10; }
+.skip:focus { left: 1rem; top: 1rem; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; animation: none !important; }
+}

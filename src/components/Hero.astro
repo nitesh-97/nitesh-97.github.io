@@ -1,0 +1,82 @@
+---
+import { person, hero, utr } from '../data/site';
+
+// Each part of the gearbox stands for a section of the site.
+const parts: { part: string; label: string; href: string }[] = [
+  { part: 'cover', label: 'Client work', href: '#client-work' },
+  { part: 'sun', label: utr.name, href: '#utr' },
+  { part: 'planets', label: 'Engineering', href: '#engineering' },
+  { part: 'carrier', label: 'Personal projects', href: '#projects' },
+  { part: 'back', label: 'Contact', href: '#contact' },
+];
+---
+<section class="hero dark" data-hero>
+  <div class="stage">
+    <canvas aria-hidden="true"></canvas>
+    <header>
+      <a class="name" href="#main">{person.name}</a>
+      <a href={`mailto:${person.email}`}>Email me</a>
+    </header>
+    <div class="copy">
+      <h1>{hero.headline}</h1>
+      <p>{hero.intro}</p>
+      <p><a class="button" href="#utr">See my work</a></p>
+    </div>
+    <nav aria-label="Sections">
+      <ul>
+        {parts.map((p) => (
+          <li data-part={p.part}><a href={p.href}>{p.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-hero]')!;
+  // Text first: the 3D code loads only once the page is idle.
+  const start = () =>
+    import('../scripts/gearbox')
+      .then((m) => m.mount(root))
+      .catch((e) => {
+        root.classList.remove('live');
+        console.warn('3D view unavailable, showing the plain layout.', e);
+      });
+  if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 1500 });
+  else setTimeout(start, 200);
+</script>
+
+<style>
+  .stage { position: relative; min-height: 100svh; overflow: hidden; display: flex; flex-direction: column; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s; touch-action: pan-y; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  header { position: relative; display: flex; justify-content: space-between; gap: 1rem; padding: 1.5rem var(--gutter); pointer-events: none; }
+  header a { pointer-events: auto; }
+  .name { font-weight: 700; text-decoration: none; }
+  .copy { position: relative; margin: auto 0; padding: 1rem var(--gutter) 4rem; display: grid; gap: 1.5rem; pointer-events: none; }
+  .copy a { pointer-events: auto; }
+  h1 { font-size: clamp(2.9rem, 7.2vw, 6.6rem); font-stretch: 82%; line-height: 0.9; max-width: 9ch; }
+  .copy p { max-width: 27rem; }
+  nav { position: relative; padding: 0 var(--gutter) 2rem; }
+  ul { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+
+  /* With 3D running, the section is tall, the stage sticks and scrolling opens the machine. */
+  .live { height: 300svh; }
+  .live .stage { position: sticky; top: 0; height: 100svh; }
+  .live canvas { opacity: 1; }
+  .live .copy { opacity: var(--copy, 1); visibility: var(--copy-vis, visible); }
+  .live nav { position: absolute; inset: 0; padding: 0; pointer-events: none; opacity: var(--labels, 0); visibility: var(--labels-vis, hidden); }
+  .live li { position: absolute; left: 0; top: 0; }
+  .live li > * {
+    position: absolute; bottom: 2.6rem; left: 0; transform: translateX(-50%); white-space: nowrap; pointer-events: auto;
+    padding: 0.4em 0.75em 0.3em; border-radius: 4px; background: var(--ink); color: var(--field); font-weight: 600; text-decoration: none;
+  }
+  .live li > a:hover, .live li > a:focus-visible { background: var(--hover); }
+  .live li::before { content: ''; position: absolute; bottom: 0; left: -1px; width: 2px; height: 2.6rem; background: var(--ink); }
+
+  @media (max-aspect-ratio: 1/1) {
+    .copy { margin: 0; padding-top: 0.5rem; gap: 1rem; }
+    .live li > * { bottom: auto; top: 0; left: 1.4rem; transform: translateY(-50%); }
+    .live li::before { bottom: auto; top: -1px; left: 0; width: 1.4rem; height: 2px; }
+  }
+</style>

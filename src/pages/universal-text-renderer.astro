@@ -1,0 +1,52 @@
+---
+import Page from '../layouts/Page.astro';
+import { person, utr } from '../data/site';
+import words from '../data/shaped-words.json';
+const word = words[0]!;
+---
+<Page title={`${utr.name}: ${person.name}`} description="How I built a Unity text engine that shapes Hindi, Odia and other complex scripts correctly.">
+  <article>
+    <header class="dark">
+      <p class="back"><a href="/">{person.name}</a></p>
+      <h1>{utr.name}</h1>
+      <div class="intro">
+        <div>
+          <p class="lead">{utr.lead}</p>
+          <p><a class="button" href={utr.demo}>Open the live demo</a></p>
+        </div>
+        <svg viewBox={`0 -1850 ${word.shapedWidth} 2000`} role="img" aria-label={`The Hindi word shakti, ${word.text}, drawn correctly`}>
+          {word.shaped.map((g) => <path d={g.d} transform={`translate(${g.x} ${-g.y}) scale(1 -1)`} class:list={[{ mark: g.mark }]} />)}
+        </svg>
+      </div>
+    </header>
+    <div class="section">
+      <h2>How it works</h2>
+      <div class="cols">{utr.how.map((h) => <div><h3>{h.title}</h3><p>{h.text}</p></div>)}</div>
+      <p class="note">{utr.tested} {utr.status}</p>
+    </div>
+    <div class="section problems">
+      <h2>Three problems that taught me something</h2>
+      {utr.caseStudy.map((c) => <section><h3>{c.title}</h3><p>{c.text}</p></section>)}
+      <p class="note">{utr.aiNote}</p>
+    </div>
+  </article>
+</Page>
+<style>
+  header { padding: 1.5rem var(--gutter) clamp(4rem, 8vw, 7rem); display: grid; gap: 1.5rem; }
+  .back { margin-bottom: clamp(2.5rem, 7vw, 6rem); font-weight: 700; }
+  h1 { font-size: clamp(2.9rem, 7.2vw, 6.6rem); font-stretch: 82%; line-height: 0.9; max-width: 11ch; }
+  .intro { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem clamp(2rem, 4vw, 4rem); align-items: end; }
+  .intro > div { display: grid; gap: 1.5rem; }
+  svg { width: 100%; max-height: 22rem; fill: var(--ink); }
+  .mark { fill: var(--moving); }
+  .lead { max-width: 40rem; font-size: 1.25rem; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 2.5rem clamp(2rem, 4vw, 4rem); margin-top: clamp(2rem, 4vw, 3rem); }
+  .cols > div { border-top: 2px solid var(--ink); padding-top: 1rem; display: grid; gap: 0.6rem; align-content: start; }
+  .problems { border-top: 1px solid var(--line); }
+  .problems section { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem clamp(2rem, 4vw, 4rem); padding: 1.75rem 0; border-bottom: 1px solid var(--line); }
+  .problems h2 { margin-bottom: 1.5rem; }
+  .problems h3 { font-size: clamp(1.5rem, 2.4vw, 2rem); max-width: 16ch; }
+  .problems section p { max-width: 38rem; }
+  .note { margin-top: 2rem; max-width: 40rem; color: var(--ink-soft); }
+  @media (max-width: 720px) { .intro { grid-template-columns: 1fr; } .problems section { grid-template-columns: 1fr; } .problems h3 { max-width: none; } }
+</style>

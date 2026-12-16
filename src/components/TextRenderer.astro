@@ -1,0 +1,119 @@
+---
+import { utr } from '../data/site';
+import words from '../data/shaped-words.json';
+
+const TOP = 2000; // visible height above the baseline, in font units
+const HEIGHT = 2950;
+---
+<section id="utr" class="section">
+  <h2>{utr.headline}</h2>
+
+  <div class="specimen" data-state="shaped">
+    <div class="words">
+      {words.map((w) => (
+        <figure>
+          <svg viewBox={`0 ${-TOP} ${w.typedWidth} ${HEIGHT}`} role="img" aria-label={`The ${w.label} word shakti, ${w.text}`}>
+            {w.typed.map((g) => {
+              const target = w.shaped[g.to]!;
+              return (
+                <g class:list={['glyph', 'typed', { mark: g.mark }]} style={`--typed:translate(${g.x}px,0px);--shaped:translate(${target.x}px,0px)`}>
+                  <path d={g.d} transform="scale(1 -1)" />
+                </g>
+              );
+            })}
+            {w.shaped.map((g, i) => {
+              // A joined glyph starts from the first letter that forms it.
+              const from = w.typed.find((t) => t.to === i) ?? g;
+              return (
+                <g class:list={['glyph', 'shaped', { mark: g.mark }]} style={`--typed:translate(${from.x}px,0px);--shaped:translate(${g.x}px,${-g.y}px)`}>
+                  <path d={g.d} transform="scale(1 -1)" />
+                </g>
+              );
+            })}
+          </svg>
+          <figcaption>{w.label}</figcaption>
+        </figure>
+      ))}
+    </div>
+    <div class="switch" role="group" aria-label="How the words are drawn" hidden>
+      <button type="button" data-set="typed" aria-pressed="false">One character at a time</button>
+      <button type="button" data-set="shaped" aria-pressed="true">Shaped first</button>
+    </div>
+  </div>
+
+  <div class="detail">
+    <div class="about">
+      <p>{utr.intro}</p>
+      <p>{utr.status}</p>
+      <p><a class="button" href={utr.demo}>Type your own text in the live demo</a></p>
+      <p class="small">Runs Unity in your browser, about 11 MB.</p>
+      <p><a href="/universal-text-renderer/">Read how I built it</a></p>
+    </div>
+    <div class="results">
+      <dl>
+        {utr.results.map((r) => (
+          <div>
+            <dt>{r.what}<span class="small">{r.how}</span></dt>
+            <dd><span class="before">{r.before}</span> to <strong>{r.after}</strong></dd>
+          </div>
+        ))}
+      </dl>
+      <p class="small">{utr.resultsNote}</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  const specimen = document.querySelector<HTMLElement>('.specimen')!;
+  const group = specimen.querySelector<HTMLElement>('.switch')!;
+  const buttons = [...group.querySelectorAll<HTMLButtonElement>('button')];
+  let touched = false;
+
+  function set(state: string) {
+    specimen.dataset.state = state;
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.set === state)));
+  }
+  group.hidden = false;
+  buttons.forEach((b) => b.addEventListener('click', () => { touched = true; set(b.dataset.set!); }));
+
+  // Show the broken word first, then repair it once, when the reader gets here.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    set('typed');
+    new IntersectionObserver((entries, io) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      setTimeout(() => { if (!touched) set('shaped'); }, 1400);
+    }, { threshold: 0.6 }).observe(specimen);
+  }
+</script>
+
+<style>
+  .specimen { margin-top: clamp(2rem, 5vw, 4rem); }
+  .words { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 4vw, 4rem); }
+  figure { margin: 0; }
+  svg { display: block; width: 100%; overflow: visible; }
+  figcaption { color: var(--ink-soft); border-top: 2px solid var(--ink); padding-top: 0.4rem; }
+  .glyph { fill: var(--ink); transition: transform 0.9s cubic-bezier(0.7, 0, 0.2, 1), opacity 0.25s linear 0.4s; }
+  .mark { fill: var(--moving); }
+  [data-state='typed'] .glyph { transform: var(--typed); }
+  [data-state='shaped'] .glyph { transform: var(--shaped); }
+  [data-state='typed'] .shaped, [data-state='shaped'] .typed { opacity: 0; }
+  .switch { display: inline-flex; margin-top: 1.75rem; border: 2px solid var(--ink); border-radius: 4px; }
+  .switch[hidden] { display: none; }
+  button { font: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: 0.55em 1em 0.45em; cursor: pointer; }
+  button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+  .detail { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 4vw, 4rem); margin-top: clamp(3rem, 6vw, 5rem); }
+  .about { display: grid; gap: 1.1rem; align-content: start; max-width: 36rem; }
+  dl > div { display: flex; justify-content: space-between; gap: 1.5rem; padding: 0.9rem 0; border-bottom: 1px solid var(--line); }
+  dl > div:first-child { padding-top: 0; }
+  dt span { display: block; }
+  dd { white-space: nowrap; font-size: 1.35rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  dd strong { font-weight: 700; }
+  .before { color: var(--ink-soft); }
+  .results > p { margin-top: 1rem; }
+  @media (max-width: 720px) {
+    .words, .detail { grid-template-columns: 1fr; }
+    .switch { display: flex; }
+    button { flex: 1; padding-inline: 0.5em; line-height: 1.2; }
+  }
+</style>

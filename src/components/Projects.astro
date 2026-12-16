@@ -1,0 +1,26 @@
+---
+import { personalProjects } from '../data/site';
+---
+<section id="projects" class="section">
+  <h2>What I make outside work</h2>
+  <ul>
+    {personalProjects.map((p) => (
+      <li>
+        {p.media?.video && <video src={p.media.video} poster={p.media.image} aria-label={p.media.alt} controls playsinline preload="none" />}
+        {p.media?.image && !p.media.video && <img src={p.media.image} alt={p.media.alt} loading="lazy" />}
+        <h3>{p.title}</h3>
+        <p>{p.text}</p>
+        <p class="small">{p.status}</p>
+        {p.link && <p><a href={p.link.href}>{p.link.text}</a></p>}
+      </li>
+    ))}
+  </ul>
+</section>
+<style>
+  ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem clamp(2rem, 4vw, 4rem); margin-top: clamp(2.5rem, 5vw, 4rem); }
+  li { display: grid; gap: 0.5rem; align-content: start; padding-top: 1.1rem; border-top: 2px solid var(--ink); }
+  li p { max-width: 34rem; }
+  h3 { font-size: clamp(1.6rem, 3vw, 2.5rem); font-stretch: 88%; }
+  video, img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; margin-bottom: 0.75rem; background: var(--ink); }
+  @media (max-width: 900px) { ul { grid-template-columns: 1fr; } }
+</style>

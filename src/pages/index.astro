@@ -1,0 +1,20 @@
+---
+import Page from '../layouts/Page.astro';
+import Hero from '../components/Hero.astro';
+import Companies from '../components/Companies.astro';
+import TextRenderer from '../components/TextRenderer.astro';
+import ClientWork from '../components/ClientWork.astro';
+import Engineering from '../components/Engineering.astro';
+import Projects from '../components/Projects.astro';
+import Background from '../components/Background.astro';
+import { person, hero } from '../data/site';
+---
+<Page title={`${person.name}: ${person.role}`} description={hero.intro}>
+  <Hero />
+  <Companies />
+  <TextRenderer />
+  <ClientWork />
+  <Engineering />
+  <Projects />
+  <Background />
+</Page>

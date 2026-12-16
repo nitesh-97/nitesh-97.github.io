@@ -1,0 +1,16 @@
+---
+import { engineering } from '../data/site';
+---
+<section id="engineering" class="section dark">
+  <h2>{engineering.headline}</h2>
+  <ul>
+    {engineering.items.map((i) => <li><h3>{i.title}</h3><p>{i.text}</p></li>)}
+  </ul>
+</section>
+<style>
+  ul { margin-top: clamp(2.5rem, 5vw, 4rem); }
+  li { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem clamp(2rem, 4vw, 4rem); padding: 1.6rem 0 1.5rem; border-top: 1px solid var(--line); }
+  h3 { max-width: 26ch; font-size: clamp(1.5rem, 2.4vw, 2rem); font-stretch: 92%; }
+  p { max-width: 36rem; }
+  @media (max-width: 720px) { li { grid-template-columns: 1fr; } h3 { max-width: none; } }
+</style>
